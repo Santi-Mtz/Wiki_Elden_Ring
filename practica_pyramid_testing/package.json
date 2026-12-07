@@ -1,0 +1,9 @@
+{
+  "name": "practica-pyramid-testing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node run-pyramid-tests.js"
+  }
+}
+

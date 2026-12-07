@@ -1,0 +1,9 @@
+{
+  "name": "practica-bd-movil-firestore",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node run-firestore-reportes-tests.js"
+  }
+}
+

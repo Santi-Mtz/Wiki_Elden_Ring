@@ -217,7 +217,12 @@ export class ArmasPage implements OnInit, OnDestroy {
     const imageByExactName: Record<string, string> = {
       "lordsworn's straight sword": '/assets/lordsworns_straight_sword_straight_sword_weapon_elden_ring_wiki_guide_200px.png',
       'bastard sword': '/assets/bastard_sword_weapon_elden_ring_wiki_guide_200px.png',
-      uchigatana: '/assets/uchigatana_elden_ring_wiki_guide_200px.png'
+      'uchigatana': '/assets/uchigatana_elden_ring_wiki_guide_200px.png',
+      'moonveil': '/assets/moonveil_katana_weapon_elden_ring_wiki_guide_200px.png',
+      'longsword': '/assets/longsword_straight_sword_weapon_elden_ring_wiki_guide_200px.png',
+      "bloodhound's fang": '/assets/bloodhounds_fang_curved_greatsword_weapon_elden_ring_wiki_guide_200px.png',
+      'golden halberd': '/assets/golden_halberd_weapon_elden_ring_wiki_guide_200px.png',
+      'nagakiba': '/assets/nagakiba_weapon_elden_ring_wiki_guide_200px.png'
     };
 
     return imageByExactName[normalizedName] ?? '/assets/Logo/logo_provisional.jpg';
@@ -228,7 +233,12 @@ export class ArmasPage implements OnInit, OnDestroy {
     const orderedWithImage = [
       "lordsworn's straight sword",
       'uchigatana',
-      'bastard sword'
+      'bastard sword',
+      'moonveil',
+      'longsword',
+      "bloodhound's fang",
+      'golden halberd',
+      'nagakiba'
     ];
 
     const imageIndex = orderedWithImage.indexOf(normalizedName);

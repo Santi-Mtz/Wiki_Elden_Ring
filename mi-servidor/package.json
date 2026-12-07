@@ -2,7 +2,13 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "db:init": "node scripts/init-db.js"
+    "db:init": "node scripts/init-db.js",
+    "test:blackbox": "node scripts/run-blackbox-tests.js",
+    "test:practica9": "node scripts/run-practica9-sync-tests.js",
+    "test:whitebox": "node scripts/run-whitebox-benchmarks.js",
+    "test:practica12": "node scripts/run-stress-resilience-tests.js",
+    "test:ci": "node scripts/run-ci-pipeline-tests.js",
+    "generate:pdf": "node scripts/generate-pdf.js"
   },
   "dependencies": {
     "@simplewebauthn/server": "^11.0.0",
@@ -11,6 +17,7 @@
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.2",
+    "marked": "^18.2.0",
     "otplib": "^13.4.0",
     "pg": "^8.18.0",
     "qrcode": "^1.5.4"

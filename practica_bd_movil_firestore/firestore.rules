@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Función auxiliar: Verifica que el usuario móvil esté autenticado en Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Función auxiliar: Valida la estructura e integridad de un documento en 'reportes'
+    function isValidReporte(data) {
+      return data.keys().hasAll(['id', 'equipo', 'descripcion', 'prioridad', 'estado', 'fechaCreacion'])
+        && data.equipo is string && data.equipo.trim().size() > 0
+        && data.descripcion is string && data.descripcion.trim().size() > 0
+        && data.prioridad in ['Baja', 'Media', 'Alta', 'Crítica']
+        && data.estado in ['Activo', 'En revisión', 'Resuelto'];
+    }
+
+    // Colección: reportes (Ecosistema Móvil - Gestión de Incidencias de Equipamiento y Sensores)
+    match /reportes/{reporteId} {
+      // Lectura permitida únicamente a usuarios autenticados
+      allow get, list: if isAuthenticated();
+
+      // Alta válida (TC01, TC02, TC03): No permite sobrescribir un ID existente con create
+      // y exige que equipo y descripción no estén vacíos.
+      allow create: if isAuthenticated()
+        && !exists(/databases/$(database)/documents/reportes/$(reporteId))
+        && isValidReporte(request.resource.data);
+
+      // Actualización (TC04): Solo usuarios autenticados manteniendo campos íntegros
+      allow update: if isAuthenticated()
+        && exists(/databases/$(database)/documents/reportes/$(reporteId))
+        && isValidReporte(request.resource.data);
+
+      // Eliminación (TC05): Solo usuarios autenticados o administradores
+      allow delete: if isAuthenticated();
+    }
+  }
+}
+

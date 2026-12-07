@@ -1,0 +1,81 @@
+name: CI Pipeline - Automatización de Pruebas y Validación Continua
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # JOB 1: VALIDACIÓN Y PRUEBAS AUTOMATIZADAS DE FLUTTER (telefono_app)
+  # ----------------------------------------------------------------------------
+  flutter-validation-and-tests:
+    name: Flutter - Análisis Estático y Suite de Pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Configurar Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Instalar dependencias de Flutter
+        run: |
+          cd telefono_app
+          flutter pub get
+
+      - name: Inspección y Análisis Estático (flutter analyze)
+        run: |
+          cd telefono_app
+          flutter analyze --no-fatal-infos
+
+      - name: Ejecución de Pruebas Unitarias Automatizadas (Fase 2)
+        run: |
+          cd telefono_app
+          flutter test test/automation_unit_test.dart
+
+      - name: Ejecución de Pruebas de Integración y Persistencia (Fase 3)
+        run: |
+          cd telefono_app
+          flutter test test/automation_integration_test.dart
+
+  # ----------------------------------------------------------------------------
+  # JOB 2: VALIDACIÓN Y PRUEBAS DE LA API REST Y SERVICIOS (mi-servidor)
+  # ----------------------------------------------------------------------------
+  backend-api-tests:
+    name: Node.js - Pruebas de API REST, Contratos HTTP e Integración
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: mi-servidor/package-lock.json
+
+      - name: Instalar dependencias del servidor
+        run: |
+          cd mi-servidor
+          npm ci --prefer-offline || npm install
+
+      - name: Ejecución de Suite de Integración Continua (Fases 3 y 4)
+        run: |
+          cd mi-servidor
+          node scripts/run-ci-pipeline-tests.js
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET || 'aegis_super_secret_test_token_2026' }}
+          PORT: 3000

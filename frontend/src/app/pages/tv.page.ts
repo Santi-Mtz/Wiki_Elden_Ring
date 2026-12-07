@@ -11,6 +11,8 @@ interface WeaponItem {
   escalado: string;
   descripcion: string;
   imagen_url?: string;
+  asset_img?: string;
+  web_img?: string;
   video_url?: string;
 }
 
@@ -61,12 +63,22 @@ interface WeaponItem {
                     (click)="selectIndex(idx)"
                   >
                     <div class="tv-card-glow"></div>
-                    <div class="tv-card-content">
-                      <span class="tv-card-name">{{ weapon.nombre }}</span>
-                      <span class="tv-card-type">{{ weapon.tipo }}</span>
-                      <span class="tv-card-stats" style="font-size: 1.15rem; color: #caa551; margin-top: 5px; font-weight: 500;">
-                        Físico: {{ weapon.dano_base }} | {{ weapon.escalado }}
-                      </span>
+                    <div class="tv-card-body">
+                      <div class="tv-card-thumb-container">
+                        <img 
+                          [src]="getWeaponImage(weapon)" 
+                          [alt]="weapon.nombre" 
+                          (error)="onImageError($event)" 
+                          class="tv-card-thumb-img" 
+                        />
+                      </div>
+                      <div class="tv-card-content">
+                        <span class="tv-card-name">{{ weapon.nombre }}</span>
+                        <span class="tv-card-type">{{ weapon.tipo }}</span>
+                        <span class="tv-card-stats">
+                          Físico: {{ weapon.dano_base }} | {{ weapon.escalado }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 } @empty {
@@ -85,17 +97,33 @@ interface WeaponItem {
             <div class="tv-details-panel">
               @if (getSelectedWeapon(); as weapon) {
                 <div class="tv-details-card">
-                  <h1 class="tv-weapon-title">{{ weapon.nombre }}</h1>
-                  <h3 class="tv-weapon-subtitle">{{ weapon.tipo }}</h3>
-                  
-                  <div class="tv-weapon-stats">
-                    <div class="stat-badge">
-                      <span class="stat-label">Daño Base</span>
-                      <span class="stat-value">{{ weapon.dano_base }}</span>
+                  <div class="tv-details-hero-layout">
+                    <div class="tv-details-info">
+                      <h1 class="tv-weapon-title">{{ weapon.nombre }}</h1>
+                      <h3 class="tv-weapon-subtitle">{{ weapon.tipo }}</h3>
+                      
+                      <div class="tv-weapon-stats">
+                        <div class="stat-badge">
+                          <span class="stat-label">Daño Base</span>
+                          <span class="stat-value">{{ weapon.dano_base }}</span>
+                        </div>
+                        <div class="stat-badge">
+                          <span class="stat-label">Escalado</span>
+                          <span class="stat-value">{{ weapon.escalado }}</span>
+                        </div>
+                      </div>
                     </div>
-                    <div class="stat-badge">
-                      <span class="stat-label">Escalado</span>
-                      <span class="stat-value">{{ weapon.escalado }}</span>
+
+                    <div class="tv-details-showcase">
+                      <div class="tv-weapon-showcase-pedestal">
+                        <img 
+                          [src]="getWeaponImage(weapon)" 
+                          [alt]="weapon.nombre" 
+                          (error)="onImageError($event)"
+                          class="tv-weapon-hero-image"
+                        />
+                        <div class="tv-weapon-showcase-glow"></div>
+                      </div>
                     </div>
                   </div>
 
@@ -353,13 +381,12 @@ interface WeaponItem {
 
     .tv-card {
       position: relative;
-      background: rgba(17, 24, 39, 0.6);
+      background: rgba(17, 24, 39, 0.65);
       border: 2px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 16px 20px;
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+      align-items: center;
       cursor: pointer;
       transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       backdrop-filter: blur(8px);
@@ -368,7 +395,7 @@ interface WeaponItem {
     .tv-card-glow {
       position: absolute;
       inset: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: inset 0 0 15px rgba(255,255,255,0);
       transition: box-shadow 0.25s ease;
       pointer-events: none;
@@ -377,7 +404,7 @@ interface WeaponItem {
     .tv-card-active {
       border-color: #C6A15B; /* Foco visible D-pad dorado */
       transform: scale(1.04);
-      background: rgba(30, 41, 59, 0.7);
+      background: rgba(30, 41, 59, 0.75);
     }
 
     .tv-card-active .tv-card-glow {
@@ -385,27 +412,81 @@ interface WeaponItem {
     }
 
     .tv-card-selected {
-      background: rgba(198, 161, 91, 0.15);
+      background: rgba(198, 161, 91, 0.18);
       border-color: #C6A15B;
+    }
+
+    .tv-card-body {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      z-index: 2;
+    }
+
+    .tv-card-thumb-container {
+      width: 76px;
+      height: 76px;
+      min-width: 76px;
+      border-radius: 10px;
+      background: radial-gradient(circle, rgba(198, 161, 91, 0.16) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1.5px solid rgba(198, 161, 91, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      transition: all 0.25s ease;
+    }
+
+    .tv-card-thumb-img {
+      max-width: 62px;
+      max-height: 62px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.8));
+      transition: transform 0.25s ease;
+    }
+
+    .tv-card-active .tv-card-thumb-container {
+      border-color: #C6A15B;
+      box-shadow: 0 0 16px rgba(198, 161, 91, 0.45);
+      background: radial-gradient(circle, rgba(198, 161, 91, 0.3) 0%, rgba(30, 41, 59, 0.95) 100%);
+    }
+
+    .tv-card-active .tv-card-thumb-img {
+      transform: scale(1.1);
     }
 
     .tv-card-content {
       display: flex;
       flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      flex: 1;
     }
 
     .tv-card-name {
-      font-size: 1.8rem;
+      font-size: 1.65rem;
       font-weight: bold;
       color: #ffffff;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tv-card-type {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 1px;
+    }
+
+    .tv-card-stats {
+      font-size: 1.15rem;
+      color: #caa551;
+      margin-top: 5px;
+      font-weight: 500;
     }
 
     .tv-controls-hint {
@@ -426,7 +507,7 @@ interface WeaponItem {
       background: rgba(10, 15, 26, 0.75);
       border: 2px solid rgba(198, 161, 91, 0.25);
       border-radius: 16px;
-      padding: 40px;
+      padding: 36px;
       height: 100%;
       box-sizing: border-box;
       display: flex;
@@ -436,27 +517,101 @@ interface WeaponItem {
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
 
+    .tv-details-hero-layout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 20px;
+    }
+
+    .tv-details-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tv-details-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tv-weapon-showcase-pedestal {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      border-radius: 20px;
+      background: radial-gradient(circle at center, rgba(198, 161, 91, 0.22) 0%, rgba(15, 23, 42, 0.85) 65%, rgba(10, 15, 26, 0.95) 100%);
+      border: 2px solid rgba(198, 161, 91, 0.45);
+      box-shadow: 0 0 35px rgba(198, 161, 91, 0.2), inset 0 0 25px rgba(198, 161, 91, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .tv-weapon-showcase-glow {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(198, 161, 91, 0.35) 0%, rgba(198, 161, 91, 0) 70%);
+      pointer-events: none;
+      animation: pedestalPulse 3s ease-in-out infinite alternate;
+    }
+
+    .tv-weapon-hero-image {
+      max-width: 160px;
+      max-height: 160px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85));
+      z-index: 1;
+      animation: weaponHeroFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes pedestalPulse {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.6;
+      }
+      100% {
+        transform: scale(1.15);
+        opacity: 0.95;
+      }
+    }
+
+    @keyframes weaponHeroFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(1.5deg);
+      }
+    }
+
     .tv-weapon-title {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 5rem; /* Tipografía del dato principal >= 80px (5rem) */
+      font-size: clamp(2.8rem, 3.8vw, 4.2rem);
       color: #C6A15B;
-      margin: 0 0 10px 0;
+      margin: 0 0 8px 0;
       text-shadow: 0 0 15px rgba(198, 161, 91, 0.3);
       line-height: 1.1;
+      word-break: break-word;
     }
 
     .tv-weapon-subtitle {
-      font-size: 2.2rem; /* Tipografía de etiqueta secundaria >= 32px (2rem) */
+      font-size: 2rem;
       color: #94a3b8;
-      margin: 0 0 30px 0;
+      margin: 0 0 20px 0;
       text-transform: uppercase;
       letter-spacing: 2px;
     }
 
     .tv-weapon-stats {
       display: flex;
-      gap: 25px;
-      margin-bottom: 40px;
+      gap: 20px;
+      margin-bottom: 20px;
     }
 
     .stat-badge {
@@ -882,6 +1037,54 @@ export class TvPage implements OnInit, OnDestroy {
     // Fallback si no hay imagen en el objeto actual
     const idx = this.selectedIndex();
     return this.fallbackBackgrounds[idx % this.fallbackBackgrounds.length] || '';
+  }
+
+  getWeaponImage(weapon?: WeaponItem | null): string {
+    if (!weapon) return '/assets/Logo/logo_provisional.jpg';
+
+    if (weapon.imagen_url && weapon.imagen_url.trim()) {
+      return weapon.imagen_url;
+    }
+    if (weapon.web_img && weapon.web_img.trim()) {
+      return weapon.web_img;
+    }
+    if (weapon.asset_img && weapon.asset_img.trim()) {
+      return weapon.asset_img.startsWith('/') ? weapon.asset_img : '/' + weapon.asset_img;
+    }
+
+    const norm = (weapon.nombre || '').trim().toLowerCase();
+    const weaponMap: Record<string, string> = {
+      'uchigatana': '/assets/uchigatana_elden_ring_wiki_guide_200px.png',
+      'moonveil': '/assets/moonveil_katana_weapon_elden_ring_wiki_guide_200px.png',
+      'longsword': '/assets/longsword_straight_sword_weapon_elden_ring_wiki_guide_200px.png',
+      "lordsworn's straight sword": '/assets/lordsworns_straight_sword_straight_sword_weapon_elden_ring_wiki_guide_200px.png',
+      'bastard sword': '/assets/bastard_sword_weapon_elden_ring_wiki_guide_200px.png',
+      "bloodhound's fang": '/assets/bloodhounds_fang_curved_greatsword_weapon_elden_ring_wiki_guide_200px.png',
+      'golden halberd': '/assets/golden_halberd_weapon_elden_ring_wiki_guide_200px.png',
+      'nagakiba': '/assets/nagakiba_weapon_elden_ring_wiki_guide_200px.png',
+      'greatsword': 'https://eldenring.wiki.fextralife.com/file/Elden-Ring/greatsword_colossal_sword_weapon_elden_ring_wiki_guide_200px.png',
+      'giant-crusher': 'https://eldenring.wiki.fextralife.com/file/Elden-Ring/giant-crusher_weapon_elden_ring_wiki_guide_200px.png',
+      'meteorite staff': 'https://eldenring.wiki.fextralife.com/file/Elden-Ring/meteorite_staff_weapon_elden_ring_wiki_guide_200px.png'
+    };
+
+    if (weaponMap[norm]) {
+      return weaponMap[norm];
+    }
+
+    for (const key of Object.keys(weaponMap)) {
+      if (norm.includes(key) || key.includes(norm)) {
+        return weaponMap[key];
+      }
+    }
+
+    return '/assets/Logo/logo_provisional.jpg';
+  }
+
+  onImageError(event: Event) {
+    const target = event.target as HTMLImageElement;
+    if (target && !target.src.endsWith('/assets/Logo/logo_provisional.jpg')) {
+      target.src = '/assets/Logo/logo_provisional.jpg';
+    }
   }
 
   // Ciclo de vida: Limpiar datos del almacenamiento local que tengan más de 30 días
